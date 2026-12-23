@@ -1,0 +1,13 @@
+# File tạm của MATLAB/Simulink
+slprj/
+*.slxc
+*.asv
+*.autosave
+*.slx.original
+*.mex*
+# File tạm khác
+3_phan_mem/sim/build/
+__pycache__/
+Thumbs.db
+desktop.ini
+~$*
