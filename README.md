@@ -1,4 +1,4 @@
-# Project: Con lắc ngược trên xe đẩy – So sánh PID và LQR
+# Con lắc ngược trên xe đẩy: so sánh PID và LQR
 
 **Cart–Inverted Pendulum: Design, Fabrication and Comparison of PID and LQR Controllers**
 
@@ -6,174 +6,55 @@
 ![Platform](https://img.shields.io/badge/MCU-Arduino%20Mega%202560-blue)
 ![Control](https://img.shields.io/badge/control-PID%20%7C%20LQR-green)
 
-<!-- Thay bằng ảnh mô hình thật khi hoàn thiện -->
-<!-- ![Mô hình hoàn chỉnh](docs/images/system_overview.jpg) -->
+Đồ án thiết kế, chế tạo hệ con lắc ngược trên xe đẩy, triển khai hai bộ điều khiển **PID** và **LQR** trên cùng phần cứng rồi so sánh trong cùng điều kiện. Repo này lưu kết quả mô phỏng MATLAB, thiết kế phần cứng, phần mềm và kết quả chạy thực tế.
 
----
+## Điểm chính
 
-## 1. Giới thiệu
+- **Bài toán khó ở tốc độ:** con lắc lệch gấp e lần chỉ sau khoảng 0,16 s, nên hệ đo góc và tính toán lại mỗi 5 ms.
+- **So sánh công bằng:** PID và LQR dùng chung phần cứng, chu kỳ, bộ lọc, giới hạn ±12 V và kịch bản thử. Chỉ khác luật điều khiển.
+- **Thiết bị đủ khả năng (mô phỏng):** trường hợp xấu nhất xe đi 67 mm trên giới hạn 160 mm.
+- **Chưa có kết quả trên mô hình thật.** Bước tiếp theo là [năm bài thử phần tử](3_phan_mem/README.md).
 
-Dự án thiết kế, chế tạo một hệ **con lắc ngược trên xe đẩy** (cart–inverted pendulum) và triển khai hai bộ điều khiển trên phần cứng thật:
+<!-- Thay bằng ảnh mô hình thật khi hoàn thiện:
+![Mô hình hoàn chỉnh](4_ket_qua_thuc_nghiem/hinh/mo_hinh.jpg) -->
 
-- **PID hai vòng** (vòng góc con lắc + vòng vị trí xe)
-- **LQR** (phản hồi trạng thái tối ưu)
+## Nội dung
 
-Hai bộ điều khiển được so sánh **dưới cùng điều kiện**: cùng chu kỳ lấy mẫu, cùng cách ước lượng vận tốc, cùng giới hạn điện áp.
+| Thư mục | Có gì | Chương trong quyển | Trạng thái |
+|---|---|---|---|
+| [1_mo_phong_matlab](1_mo_phong_matlab/README.md) | Mô hình toán, mô phỏng hệ hở, động cơ, encoder, PID, LQR | 2, 5 | Đã có mô hình; chờ tải file MATLAB |
+| [2_phan_cung](2_phan_cung/README.md) | Sơ đồ mạch, bảng nối dây, tính toán, danh sách thiết bị | 3 | Đã có thiết kế, chưa lắp |
+| [3_phan_mem](3_phan_mem/README.md) | Chương trình Arduino: năm bài thử, thư viện dùng chung | 4 | Đã có chương trình thử, chưa chạy trên board thật |
+| [4_ket_qua_thuc_nghiem](4_ket_qua_thuc_nghiem/README.md) | Số đo, đồ thị, ảnh, video chạy thật | 4, 6 | Chưa có |
 
-### Phạm vi
+Chưa quen GitHub? Xem [cách tải kết quả lên](HUONG_DAN_GITHUB.md).
 
-| Hạng mục | Nội dung |
-|---|---|
-| Bài toán | Giữ cân bằng (balancing). Con lắc được đặt tay gần thẳng đứng rồi thả |
-| Yêu cầu | Giữ cân bằng ổn định; phục hồi về vị trí thẳng đứng sau tác động nhẹ; xe nằm trong giới hạn hành trình |
-| Ngoài phạm vi hiện tại | Swing-up, điều khiển phi tuyến, bộ quan sát/Kalman (hướng phát triển) |
-
----
-
-## 2. Cấu trúc hệ thống
+## Hệ thống
 
 ```
            ┌──────────────┐   x, θ    ┌──────────────────┐
-           │  2 encoder   │──────────▶│   Vi điều khiển   │
-           │  quang tăng  │           │  (PID hoặc LQR)  │
-           │  dần         │           └────────┬─────────┘
-           └──────▲───────┘                    │ PWM, DIR
-                  │                            ▼
-┌─────────────────┴──────┐  dây đai  ┌──────────────────┐
-│ Xe + con lắc trên ray  │◀──────────│ Driver cầu H +   │
-│ (trục Ø8, SCS8UU)      │   GT2     │ động cơ DC hộp số│
+           │  2 encoder   │──────────▶│ Arduino Mega 2560│
+           │  quang       │           │  (PID hoặc LQR)  │
+           └──────▲───────┘           └────────┬─────────┘
+                  │                            │ PWM
+┌─────────────────┴──────┐  đai GT2  ┌─────────▼────────┐
+│ Xe + con lắc trên ray  │◀──────────│ BTS7960 + động cơ│
 └────────────────────────┘           └──────────────────┘
 ```
 
-### 2.1 Cơ khí
+| Khối | Thiết bị |
+|---|---|
+| Vi điều khiển | Arduino Mega 2560 R3 |
+| Đo góc con lắc θ | Encoder Omron E6B2-CWZ6C, 2000 P/R |
+| Đo vị trí xe x | Encoder Omron E6B2-CWZ6C, 600 P/R, puli GT2 20 răng |
+| Động cơ | JGA25-370, 12 V, 1360 rpm, hộp số 4,4:1 |
+| Driver | BTS7960 (IBT-2) |
+| Nguồn | 12 VDC, có nút dừng khẩn cắt điện driver |
+| Cơ khí | Khung nhôm 2020; trục Ø8, con trượt SCS8UU; thanh thép Ø6 dài 400 mm |
 
-| Cụm | Thiết kế | Trạng thái |
-|---|---|---|
-| Khung đế | Nhôm định hình 2020, 740 × 160 × 100 mm; ghép bằng ke L + T-nut M5 + vít M5×10, **không khoan/taro** | Đã mua, đang lắp |
-| Dẫn hướng | 2 trục Ø8 + gối SK08 + con trượt SCS8UU | Con trượt đã có; chiều dài trục đang chốt (600/700 mm) |
-| Truyền động | Puli GT2 + dây đai | Số răng puli chờ chốt cùng động cơ |
-| Con lắc | Thanh thép Ø6, dài 400 mm, 87,2 g | Đã có |
-| Chi tiết in 3D | Tấm xe (gantry), giá động cơ, giá encoder, khối gá pivot (FDM) | Đang thiết kế |
+**Phạm vi:** chỉ giữ cân bằng. Con lắc được đặt gần thẳng đứng bằng tay rồi thả; hệ phải phục hồi sau tác động nhẹ. Không làm swing-up, bộ quan sát hay bộ lọc Kalman.
 
-CAD: Autodesk Fusion (xem thư mục `cad/`).
-
-### 2.2 Điện – điều khiển
-
-| Khối | Thiết bị | Trạng thái |
-|---|---|---|
-| Encoder góc con lắc | Encoder quang có trục E6B2-CWZ6C, 2000 P/R, NPN cực thu hở, gắn trên trục pivot | Đã chốt |
-| Encoder vị trí xe | Encoder quang 600 P/R (E6B2-CWZ6C 600 P/R; dự phòng LPD3806-600), puli GT2 gắn trực tiếp trên trục encoder | Đang chốt |
-| Động cơ | Động cơ DC + hộp số | Đang chọn |
-| Driver | Driver cầu H (PWM) | Đang chọn |
-| Vi điều khiển | Arduino Mega 2560 (dự kiến) | Đang chốt |
-| Nguồn | 12 V hoặc 24 V cho động cơ; 5 V riêng cho encoder | Đang chốt |
-
-### 2.3 Sơ đồ chân (dự kiến)
-
-| Tín hiệu | Chân Arduino Mega | Ghi chú |
-|---|---|---|
-| Encoder góc A/B | D2, D3 | Ngắt ngoài; kéo lên 2,2–4,7 kΩ về 5 V |
-| Encoder vị trí A/B | D18, D19 | Ngắt ngoài; để dành D20, D21 cho I²C |
-| PWM / DIR động cơ | _chờ chốt driver_ | |
-
----
-
-## 3. Mô hình và phương pháp điều khiển
-
-### 3.1 Mô hình đối tượng
-
-Biến trạng thái: vị trí xe $x$, góc con lắc $\theta$ (so với phương thẳng đứng) và đạo hàm của chúng.
-
-$$
-\mathbf{x} = \begin{bmatrix} x & \dot{x} & \theta & \dot{\theta} \end{bmatrix}^T,\qquad
-\dot{\mathbf{x}} = A\mathbf{x} + Bu
-$$
-
-Đầu vào điều khiển là **điện áp động cơ** $V$; lực kéo xe được mô hình hóa:
-
-$$
-F = \alpha V - \beta \dot{x}
-$$
-
-với $\alpha, \beta$ phụ thuộc thông số động cơ, hộp số và bán kính puli (bỏ qua điện cảm cuộn dây – giả định, kiểm chứng ở bước nhận dạng).
-
-### 3.2 Thông số đã đo / tính
-
-| Đại lượng | Ký hiệu | Giá trị | Nguồn |
-|---|---|---|---|
-| Chiều dài thanh | $L$ | 400 mm | Đo |
-| Khối lượng thanh | $m$ | 87,2 g | Đo |
-| Khoảng cách trục quay → trọng tâm | $l_c$ | 0,200 m | Tính ($s_0 = 0$) |
-| Mômen quán tính quanh trục quay | $I_p$ | 4,65 × 10⁻³ kg·m² | Tính |
-| Cực không ổn định (trục cố định) | $p$ | 6,07 rad/s | Tính |
-| Hằng số thời gian mất ổn định | $\tau = 1/p$ | ≈ 165 ms | Tính |
-| Khối lượng xe (giá trị thiết kế) | $M$ | 0,50 kg | Ước lượng – thay bằng số cân thực tế |
-| Ma sát xe, ma sát pivot | $b$, $T_{ms}$ | — | Đo sau khi lắp |
-
-### 3.3 Bộ điều khiển
-
-| | PID hai vòng | LQR |
-|---|---|---|
-| Cấu trúc | Vòng góc $\theta$ + vòng vị trí $x$, dạng song song | $u = -K\mathbf{x}$, $K$ từ bài toán tối ưu toàn phương |
-| Chỉnh định | Theo mô phỏng rồi tinh chỉnh trên phần cứng | Chọn $Q$, $R$ (khởi đầu theo quy tắc Bryson) |
-| Triển khai số | Rời rạc hóa với chu kỳ $T_s$ | Rời rạc hóa mô hình (ZOH) rồi giải LQR rời rạc |
-
-Hàm mục tiêu LQR:
-
-$$
-J = \sum_{k=0}^{\infty} \left( \mathbf{x}_k^T Q \mathbf{x}_k + u_k^T R u_k \right)
-$$
-
-**Ước lượng trạng thái (chung cho cả hai):** $x$, $\theta$ đo trực tiếp bằng encoder; $\dot{x}$, $\dot{\theta}$ lấy bằng vi phân số + lọc thông thấp.
-
-**Bảo vệ:** ngắt khi $|\theta|$ vượt ngưỡng, giới hạn mềm hành trình, watchdog, công tắc hành trình và đệm cao su cuối ray.
-
----
-
-## 4. Cấu trúc thư mục
-
-```
-.
-├── firmware/          # Mã nguồn vi điều khiển (Arduino)
-│   ├── pid/           # Bộ điều khiển PID hai vòng
-│   ├── lqr/           # Bộ điều khiển LQR
-│   └── tests/         # Sketch kiểm tra encoder, động cơ, nguồn
-├── matlab/            # Mô hình Simulink, thiết kế PID/LQR, mô phỏng so sánh
-├── cad/               # File CAD (Fusion), bản vẽ, STL chi tiết in 3D
-├── data/              # Dữ liệu thực nghiệm (CSV) và script xử lý
-├── docs/              # Ảnh, sơ đồ đấu dây, datasheet, báo cáo
-└── README.md
-```
-
----
-
-## 5. Bắt đầu
-
-### Yêu cầu phần mềm
-
-- Arduino IDE 2.x
-- Thư viện [Encoder](https://github.com/PaulStoffregen/Encoder) (Paul Stoffregen)
-- MATLAB/Simulink (Control System Toolbox)
-
-### Chạy mô phỏng
-
-```matlab
-cd matlab
-% mở và chạy script thiết kế bộ điều khiển
-```
-
-### Nạp firmware
-
-1. Lắp phần cứng và đấu dây theo mục 2.3.
-2. Chạy các sketch trong `firmware/tests/` để kiểm tra encoder và động cơ.
-3. Nạp `firmware/pid/` hoặc `firmware/lqr/`.
-4. Đưa xe về giữa ray (homing), đặt con lắc gần thẳng đứng rồi thả.
-
-> ⚠️ Luôn để sẵn công tắc ngắt nguồn động cơ khi thử nghiệm. Xe có thể tăng tốc đột ngột khi bộ điều khiển mất ổn định.
-
----
-
-## 6. Tiến độ
+## Tiến độ
 
 - [x] Phân tích mô hình cũ (Đồ án thiết kế II) và lập yêu cầu hệ thống
 - [x] Mô hình MATLAB/Simulink ban đầu
@@ -187,20 +68,14 @@ cd matlab
 - [ ] Triển khai thực nghiệm, cân bằng được trên mô hình thật
 - [ ] So sánh PID và LQR theo kịch bản thử nghiệm
 
----
+## Kết quả chính
 
-## 7. Kết quả
+_Bổ sung khi có số liệu: đồ thị góc và vị trí, bảng so sánh PID với LQR._
 
-_Cập nhật sau khi có dữ liệu thực nghiệm: đồ thị đáp ứng góc và vị trí, bảng so sánh chỉ tiêu (dao động góc, hành trình xe, khả năng phục hồi sau nhiễu, điện áp điều khiển)._
-
----
-
-## 8. Tài liệu tham khảo
+## Tài liệu tham khảo
 
 - Messner, W., Tilbury, D. – *Control Tutorials for MATLAB and Simulink (CTMS)*: Inverted Pendulum.
 - Åström, K. J., Murray, R. M. – *Feedback Systems: An Introduction for Scientists and Engineers*, 2nd ed., Princeton University Press, 2021.
 - Åström, K. J., Hägglund, T. – *Advanced PID Control*, ISA, 2006.
 - Anderson, B. D. O., Moore, J. B. – *Optimal Control: Linear Quadratic Methods*, Dover, 2007.
 - Open-Source Inverted Pendulum (Hackster.io) – tham khảo cấu hình khung 2020 + trục Ø8.
-
-
