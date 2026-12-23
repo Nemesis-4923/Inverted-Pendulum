@@ -27,17 +27,27 @@ Chương trình: `bai5_test_step.ino`
 
 Cách tính: ở tốc độ xác lập, bỏ qua ma sát nhớt,
 
-```
-ω = (V − V_dz) / K_e        ω = tốc độ (đếm/s) / HALL_CPR_OUT × 2π
+```math
+\omega = \frac{V - V_{dz}}{K_e},
+\qquad
+\omega = 2\pi\,\frac{n}{N_{Hall}}
 ```
 
-nên vẽ ω theo V được một đường thẳng: K_e = 1 / độ dốc, V_dz là giao điểm với trục V.
+trong đó $`n`$ là tốc độ đọc được (đếm/s), $`N_{Hall}`$ là `HALL_CPR_OUT`,
 
-Hằng số τ không tính từ vận tốc, vì mỗi mili giây Hall chỉ có khoảng 4 đếm, lấy sai phân sẽ rất thô. Góc quay sau bước điện áp là q = ω₀(t − τ) + ω₀τe^(−t/τ). Khi t lớn, đường này thành đường thẳng cắt trục thời gian đúng tại t = τ, nên chương trình khớp đoạn 300–600 ms rồi lấy giao điểm.
+nên vẽ $`\omega`$ theo $`V`$ được một đường thẳng: $`K_e`$ = 1 / độ dốc, $`V_{dz}`$ là giao điểm với trục $`V`$.
+
+Hằng số τ không tính từ vận tốc, vì mỗi mili giây Hall chỉ có khoảng 4 đếm, lấy sai phân sẽ rất thô. Góc quay sau bước điện áp là
+
+```math
+q(t) = \omega_0\,(t - \tau) + \omega_0\,\tau\, e^{-t/\tau}
+```
+
+Khi $`t`$ lớn, đường này thành đường thẳng cắt trục thời gian đúng tại $`t = \tau`$, nên chương trình khớp đoạn 300–600 ms rồi lấy giao điểm.
 
 ### 2.2 Giữ trục, tìm R
 
-Khi trục bị giữ, sức điện động bằng 0 nên R = V / I. Cách này tốt hơn ohm kế, vì điện trở tiếp xúc của chổi than thay đổi theo dòng.
+Khi trục bị giữ, sức điện động bằng 0 nên $`R = V/I`$. Cách này tốt hơn ohm kế, vì điện trở tiếp xúc của chổi than thay đổi theo dòng.
 
 1. Tắt nguồn, mắc ampe kế (thang 10 A) nối tiếp dây 4.
 2. Nạp lại chương trình bài 4. Giữ chặt trục ra, gửi `v 3 2000`, đọc dòng I.
@@ -116,4 +126,4 @@ Ngày đo: …… · `V_SUPPLY` = …… V · `HALL_CPR_OUT` = ……
 
 - Các điểm (V, ω) có nằm trên một đường thẳng không? Hai chiều quay có giống nhau không?
 - Bốn thông số lệch bao nhiêu so với giá trị đang dùng?
-- Tính lại m_qđ = τ_m · F_s / v_nl và cập nhật mô hình trước khi thiết kế PID, LQR.
+- Tính lại $`m_{qd} = \tau_m F_s / v_{nl}`$ và cập nhật mô hình trước khi thiết kế PID, LQR.

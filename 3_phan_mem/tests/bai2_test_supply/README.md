@@ -94,7 +94,7 @@ Ngày đo: …… · Nhãn nguồn: …… V, …… A
 **Từ mô phỏng và tính toán:**
 
 - Chương trình bắt được cú sụt cỡ mili giây với sai số 0,01 V và 4 µs, đủ dùng cho bài này.
-- Nguồn 3 A cần khoảng 4 ms để nạp C1 từ 0 lên 12 V (t = C·V/I), nên nếu có sụt thì thời gian sụt vào cỡ mili giây.
+- Nguồn 3 A cần khoảng 4 ms để nạp C1 từ 0 lên 12 V ($`t = CV/I`$), nên nếu có sụt thì thời gian sụt vào cỡ mili giây.
 - C1 xả qua 10 kΩ với hằng số thời gian 10 giây, cần khoảng 25 giây để xuống dưới 1 V. Nhả nút sớm hơn thì tụ chưa rỗng và kết quả sẽ tốt hơn thực tế.
 
 **Phần cứng thật:** *chưa có số đo; bổ sung sau khi điền bảng 6.2.* Cần trả lời:
