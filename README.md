@@ -14,8 +14,8 @@
 
 ## Nội dung
 
-| Thư mục | Có gì | Chương trong quyển | Trạng thái |
-|---|---|---|---|
+| Thư mục | Có gì | Chương trong quyển |
+|---|---|---|
 | [1_mo_phong_matlab](1_mo_phong_matlab/README.md) | Mô hình toán, mô phỏng hệ hở, động cơ, encoder, PID, LQR | 2, 5 |
 | [2_phan_cung](2_phan_cung/README.md) | Sơ đồ mạch, bảng nối dây, tính toán, danh sách thiết bị | 3 | 
 | [3_phan_mem](3_phan_mem/README.md) | Chương trình Arduino: năm bài thử, thư viện dùng chung | 4 | 
