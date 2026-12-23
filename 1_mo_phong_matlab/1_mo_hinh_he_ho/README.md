@@ -3,57 +3,122 @@
 # Mô hình toán và hệ hở
 
 > **Ý chính**
-> - Hệ **không ổn định**: có cực +6,11 rad/s, góc lệch tăng gấp e lần sau khoảng **0,16 s**.
-> - Hệ **điều khiển được hoàn toàn** chỉ bằng một điện áp động cơ.
-> - Chu kỳ 5 ms nhanh hơn tốc độ đổ khoảng 30 lần, đủ để can thiệp.
+> - Hệ **không ổn định**: thả từ 1°, con lắc đổ hẳn (90°) chỉ sau **0,84 s**.
+> - Mô hình tuyến tính **bám sát mô hình phi tuyến tới khoảng 20°**, nên dùng được để thiết kế PID và LQR.
+> - Chỉ một đầu vào là đủ **điều khiển được hoàn toàn** cả vị trí xe lẫn góc con lắc.
 
 ## 1. Mục đích
 
-Lập mô hình hệ xe – con lắc với đầu vào là **điện áp động cơ**, kiểm tra tính đúng đắn của mô hình và xác định hệ mất ổn định nhanh cỡ nào. Tốc độ này quyết định chu kỳ điều khiển và yêu cầu động cơ.
+Lập mô hình hệ xe – con lắc, kiểm tra mô hình có đúng quy luật vật lý không, và xác định góc lệch tới bao nhiêu thì mô hình tuyến tính còn tin được.
 
-## 2. Mô hình và thông số
+## 2. Mô hình
 
-Giả thiết: thanh cứng, đai không giãn, bỏ qua điện cảm động cơ. Thông số lấy ở [bảng chung](../README.md#thông-số-dùng-chung).
+Giả thiết: thanh cứng, đai không giãn, bỏ qua ma sát ở trục quay. Thông số ở [bảng chung](../README.md#thông-số-dùng-chung).
 
-**Lực kéo xe:** F = αV − βẋ − m_qđ·ẍ
+**Phương trình chuyển động** (một cho lực ngang, một cho mômen quanh trục quay):
 
-**Phi tuyến**, với M_t = M + m + m_qđ và b_eq = b + β:
-
-```
-Q1 = αV − b_eq·ẋ + m·l_c·θ̇²·sinθ
-Q2 = m·g·l_c·sinθ
-D  = M_t·I_p − (m·l_c·cosθ)²
-ẍ  = (I_p·Q1 − m·l_c·cosθ·Q2) / D
-θ̈  = (M_t·Q2 − m·l_c·cosθ·Q1) / D
+```math
+\begin{aligned}
+(M+m)\,\ddot{x} + m l_c\cos\theta\;\ddot{\theta} &= F - b\dot{x} + m l_c\,\dot{\theta}^2\sin\theta \\
+m l_c\cos\theta\;\ddot{x} + I_p\,\ddot{\theta} &= m g l_c\sin\theta
+\end{aligned}
 ```
 
-**Tuyến tính hóa quanh θ = 0**, trạng thái [x, ẋ, θ, θ̇]ᵀ, D₀ = M_t·I_p − (m·l_c)²:
+**Mô hình phi tuyến (B2)**, giải ra hai gia tốc:
 
+```math
+\ddot{x} = \frac{I_p Q_1 - m l_c\cos\theta\; Q_2}{D},
+\qquad
+\ddot{\theta} = \frac{(M+m)\,Q_2 - m l_c\cos\theta\; Q_1}{D}
 ```
-A = [0      1               0               0
-     0  −I_p·b_eq/D0   −(m·l_c)²·g/D0       0
-     0      0               0               1
-     0  m·l_c·b_eq/D0   M_t·m·g·l_c/D0      0]
-B = (α/D0)·[0; I_p; 0; −m·l_c]
+
+```math
+Q_1 = F - b\dot{x} + m l_c\,\dot{\theta}^2\sin\theta,
+\qquad
+Q_2 = m g l_c\sin\theta,
+\qquad
+D = (M+m)I_p - (m l_c\cos\theta)^2
 ```
+
+**Mô hình tuyến tính (B1)**, lấy quanh $`\theta = 0`$ với $`D_0 = (M+m)I_p - (m l_c)^2`$:
+
+```math
+\frac{d}{dt}
+\begin{bmatrix} x \\ \dot{x} \\ \theta \\ \dot{\theta} \end{bmatrix}
+=
+\begin{bmatrix}
+0 & 1 & 0 & 0 \\
+0 & -\dfrac{I_p b}{D_0} & -\dfrac{(m l_c)^2 g}{D_0} & 0 \\
+0 & 0 & 0 & 1 \\
+0 & \dfrac{m l_c b}{D_0} & \dfrac{(M+m)\,m g l_c}{D_0} & 0
+\end{bmatrix}
+\begin{bmatrix} x \\ \dot{x} \\ \theta \\ \dot{\theta} \end{bmatrix}
++
+\begin{bmatrix} 0 \\ \dfrac{I_p}{D_0} \\ 0 \\ -\dfrac{m l_c}{D_0} \end{bmatrix} F
+```
+
+**Khi có động cơ**, đầu vào đổi từ lực $`F`$ sang điện áp $`V`$:
+
+```math
+F = \alpha V - \beta\dot{x} - m_{qd}\,\ddot{x}
+```
+
+Khi đó chỉ cần thay $`M+m`$ bằng $`M+m+m_{qd}`$, $`b`$ bằng $`b+\beta`$, và nhân ma trận đầu vào với $`\alpha`$.
 
 ## 3. Cách chạy
 
-*Bổ sung khi tải file MATLAB lên: tên file cần chạy, phiên bản MATLAB (R2023a).*
+Tải [1_IP_Model.zip](<1_IP_Model(Nonlinear B1 vs Linear B2).zip>), giải nén, chạy `run_IP_B1B2.m`.
 
 ## 4. Kết quả
 
-Tính trực tiếp từ công thức trên, dùng để đối chiếu với kết quả của MATLAB:
+### 4.1 Các cực của hệ
 
-| | M = 0,5 kg | M = 0,25 kg |
+| | Đầu vào lực $`F`$ | Đầu vào điện áp $`V`$ |
 |---|---|---|
-| Các cực (rad/s) | 0; **+6,11**; −5,69; −11,17 | 0; **+6,13**; −5,78; −16,76 |
+| Cực (rad/s), $`M = 0{,}5`$ kg | 0; **+6,30**; −1,69; −6,53 | 0; **+6,11**; −5,69; −11,17 |
 | Hạng ma trận điều khiển được | 4 | 4 |
 
-*Hình: chờ tải lên (đáp ứng hệ hở khi thả thanh lệch, kiểm tra dấu).*
+### 4.2 Thả con lắc từ 1°, không có lực
+
+![Thả con lắc](hinh/T1_tha_con_lac.png)
+
+*Hình 1. Góc con lắc và vị trí xe khi thả từ 1°.*
+
+| Con lắc đi tới | 5° | 10° | 20° | 45° | 90° |
+|---|---|---|---|---|---|
+| Mô hình phi tuyến (s) | 0,362 | 0,474 | 0,585 | 0,718 | 0,839 |
+| Mô hình tuyến tính (s) | 0,362 | 0,474 | 0,584 | 0,713 | 0,823 |
+
+### 4.3 Đẩy xe bằng lực 1 N trong 0,1 s
+
+![Xung lực](hinh/T2_xung_luc.png)
+
+*Hình 2. Đẩy xe sang phải, con lắc đổ sang trái.*
 
 ## 5. Nhận xét
 
-- Hệ có một cực dương khoảng +6,1 rad/s nên **không ổn định**. Độ lệch góc tăng gấp e lần sau 1/6,11 ≈ 0,16 s, tức là bộ điều khiển phải phản ứng nhanh hơn nhiều so với mức này. Chu kỳ 5 ms nhỏ hơn khoảng 30 lần.
-- Ma trận điều khiển được có hạng 4, bằng số trạng thái, nên chỉ một điện áp V có thể điều khiển cả vị trí xe lẫn góc con lắc.
-- Khối lượng xe hầu như không ảnh hưởng tới cực không ổn định (6,11 so với 6,13), nhưng làm thay đổi hệ số của V: B(4) từ −2,61 lên −3,98. Vì vậy phải cân xe thật trước khi tính bộ điều khiển cuối cùng.
+- **Mô hình đúng quy luật vật lý.** Hình 1: con lắc đổ sang phải thì xe bị đẩy lùi sang trái. Hình 2: đẩy xe sang phải thì con lắc đổ sang trái.
+- **Hệ mất ổn định theo hàm mũ.** Cực dương 6,30 rad/s ứng với hằng số thời gian
+
+```math
+\tau = \frac{1}{p} = \frac{1}{6{,}30} \approx 0{,}16\ \text{s}
+```
+
+  Cứ 0,16 s góc lệch tăng gấp $`e \approx 2{,}7`$ lần. Bộ điều khiển phải nhanh hơn nhiều so với mức này; chu kỳ 5 ms ngắn hơn khoảng 30 lần.
+- **Mô hình tuyến tính đủ tin cậy trong vùng làm việc.** Tới 20° hai mô hình chỉ lệch khoảng 1 ms. Hai đường chỉ tách rõ từ khoảng 45°, khi con lắc đã không cứu được nữa.
+
+<details><summary><b>Sơ đồ Simulink</b></summary>
+
+![Tổng thể](hinh/so_do_tong_the.png)
+
+*Hai mô hình nhận cùng một lực F để so sánh.*
+
+![Phi tuyến](hinh/so_do_phi_tuyen_B2.png)
+
+*Bên trong mô hình phi tuyến B2.*
+
+![Tuyến tính](hinh/so_do_tuyen_tinh_B1.png)
+
+*Bên trong mô hình tuyến tính B1.*
+
+</details>
