@@ -46,7 +46,19 @@ Khi EN = LOW, cả hai khóa của BTS7960 đều hở (datasheet, mục 4.4.5),
 
 <details><summary><b>Cách tính quãng dừng</b></summary>
 
-Tính từ M_t·dv/dt = −F_c − (b + β)·v, bỏ β khi trôi; b = 1 N·s/m, F_c = 1,2 V × 0,513 N/V = 0,62 N, m_qđ = 0,204 kg, đều là [GĐ].
+Giải phương trình giảm tốc của xe; thành phần $`\beta v`$ chỉ có khi phanh:
+
+```math
+M_t\,\frac{dv}{dt} = -F_c - (b + \beta)\,v,
+\qquad
+M_t = M + m + m_{qd}
+```
+
+```math
+F_c = \alpha V_{dz} = 0{,}513 \times 1{,}2 = 0{,}62\ \text{N}
+```
+
+$`b = 1`$ N·s/m, $`V_{dz} = 1{,}2`$ V và $`m_{qd} = 0{,}204`$ kg đều là giả định [GĐ].
 
 </details>
 
@@ -65,7 +77,17 @@ Tính từ M_t·dv/dt = −F_c − (b + β)·v, bỏ β khi trôi; b = 1 N·s/m,
 
 <details><summary><b>Cách tính điện áp C1</b></summary>
 
-Cách tính điện áp C1: xe 0,5 kg ở 0,907 m/s có 0,33 J (kể cả rotor quy đổi); tối đa khoảng 47 % về được tụ sau tổn hao trên R và ma sát nhớt b = 1 [GĐ]; V = √(12² + 2 × 0,154 / 0,001) ≈ 21 V, với giả thiết nguồn không nhận dòng ngược.
+Động năng lớn nhất của xe (0,5 kg, 0,907 m/s, kể cả rotor quy đổi):
+
+```math
+E = \frac{1}{2} M_t v^2 = \frac{1}{2} \times 0{,}79 \times 0{,}907^2 \approx 0{,}33\ \text{J}
+```
+
+Sau tổn hao trên điện trở động cơ và ma sát [GĐ], tối đa khoảng 47 % (0,154 J) về được tụ. Giả thiết nguồn không nhận dòng ngược:
+
+```math
+V_{C1} = \sqrt{V_0^2 + \frac{2 E_{tu}}{C}} = \sqrt{12^2 + \frac{2 \times 0{,}154}{0{,}001}} \approx 21\ \text{V}
+```
 
 </details>
 
