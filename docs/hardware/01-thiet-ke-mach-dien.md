@@ -1,6 +1,6 @@
 # Phần 1. Thiết kế mạch điện và cách đấu nối
 
-Cập nhật: 23/12/2026. Trạng thái: **bản đề xuất, chưa lắp, chưa đo**.
+Cập nhật: 23/12/2026. Trạng thái: **sơ đồ đã duyệt 23/12/2026; chưa lắp, chưa đo**. Bước tiếp theo: [Phần 2](02-thu-tung-phan-tu.md).
 
 Nhãn nguồn: [DS] datasheet · [T] tính toán · [GĐ] giả định, chưa đo · [ĐX] đề xuất · [TK] đọc qua kết quả tìm kiếm, chưa mở trang gốc.
 
@@ -47,7 +47,7 @@ Mạch gồm bốn khối:
 | W5 | U2 M− | M1, cực động cơ 2 | cam sọc, 0,5 mm² | PWM 0–12 V |
 | C1 | U2 B+ (cực +) | U2 B− (cực −) | chân tụ ngắn nhất có thể | 12 V, **đúng cực** |
 
-Màu dây của M1 chưa có trong tài liệu. Xác định bằng ohm kế: cặp có điện trở khoảng 9 Ω [T] là hai cực động cơ, các dây còn lại thuộc Hall.
+Màu dây của M1 mới chỉ có theo trang bán hàng (Phần 2, mục 5). Xác định bằng ohm kế: cặp có điện trở khoảng 9 Ω [T] là hai cực động cơ, các dây còn lại thuộc Hall.
 
 ### 3.2 Nguồn encoder và encoder
 
@@ -132,9 +132,9 @@ Khi nhả S1, C1 đang rỗng được nạp đột ngột từ cùng nguồn v�
 
 IC đệm 74HC244 [TK] cấp 5 V cần mức cao khoảng 3,5 V, ngõ ra 3,3 V không bảo đảm. Khi đó cấp VCC của IBT-2 bằng 3,3 V: ngõ ra đệm vẫn trên ngưỡng 2,15 V của BTS7960 [DS].
 
-### 5.4 Công tắc hành trình: khuyến nghị
+### 5.4 Công tắc hành trình: chừa chỗ, chưa lắp (đã chốt 23/12/2026)
 
-Chừa JP1, JP2 và chưa lắp. Công tắc chỉ kéo EN xuống LOW nên cũng không phanh xe (mục 5.1); lợi ích chính là ngắt lực khi firmware chạy sai, việc mà S1 và đệm cao su đã đỡ một phần. Đổi lại, phải sửa yêu cầu R4.3 và S5e. Nếu muốn giữ nguyên hai yêu cầu đó thì lắp 2 công tắc NC vào đúng vị trí JP1, JP2.
+Chừa JP1, JP2 và chưa lắp. Công tắc chỉ kéo EN xuống LOW nên cũng không phanh xe (mục 5.1); lợi ích chính là ngắt lực khi firmware chạy sai, việc mà S1 và đệm cao su đã đỡ một phần. **Việc còn lại:** sửa yêu cầu R4.3 và S5e trong tài liệu yêu cầu kỹ thuật cho khớp. Nếu sau này muốn giữ nguyên hai yêu cầu đó thì lắp 2 công tắc NC vào đúng vị trí JP1, JP2.
 
 ## 6. Kiểm tra nguội trước khi cấp điện
 
@@ -194,7 +194,7 @@ Không tìm thấy dự án nào dùng đúng cả bộ Mega + BTS7960 + hai E6B
 | 1 | Dòng ghi trên nhãn nguồn 12 V | Dưới 3 A phải đổi |
 | 2 | Nút dừng khẩn có cặp cực NC, dòng DC ≥ 3 A | Không có thì phải thay |
 | 3 | Chữ in thứ tự chân trên IBT-2 | Có thể đổi W16–W20 |
-| 4 | Công tắc hành trình (mục 5.4) | JP1, JP2 và yêu cầu R4.3, S5e |
+| 4 | Sửa yêu cầu R4.3, S5e theo mục 5.4 | Tài liệu yêu cầu kỹ thuật |
 
 ---
 Vẽ lại hình: `pip install schemdraw matplotlib`, rồi `python ve_so_do.py`.
