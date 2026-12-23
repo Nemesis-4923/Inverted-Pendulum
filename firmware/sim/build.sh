@@ -1,7 +1,7 @@
 #!/bin/bash
 # Biên dịch một chương trình thử thành ELF cho Mega (dùng để kiểm tra trên máy, không thay Arduino IDE).
 # Cần: apt install arduino-core-avr gcc-avr avr-libc simavr libsimavr-dev libelf-dev
-# Dùng: ./build.sh test_encoder      -> build/test_encoder.elf
+# Dùng: ./build.sh bai3_test_encoder -> build/bai3_test_encoder.elf
 set -e
 cd "$(dirname "$0")"; S=$1; B=build/$S; mkdir -p "$B"
 A=/usr/share/arduino/hardware/arduino/avr; L=../libraries/ConLacHW/src

@@ -1,4 +1,5 @@
-// PHẦN 2C - Mega có đếm kịp hai encoder không?
+// BÀI 1 - Mega có đếm kịp hai encoder không?
+// Sơ đồ nối dây và từng bước làm: xem README.md, so_do.png trong cùng thư mục.
 //
 // *** THÁO CẢ HAI ENCODER, DRIVER VÀ SHIELD. Chỉ dùng Mega trần và 2 dây cắm: D46 -> D18, D45 -> D19. ***
 //

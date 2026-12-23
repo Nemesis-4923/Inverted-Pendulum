@@ -1,4 +1,5 @@
-// PHẦN 2A - Nguồn 12 V và nút dừng khẩn.
+// BÀI 2 - Nguồn 12 V và nút dừng khẩn.
+// Sơ đồ nối dây và từng bước làm: xem README.md, so_do.png trong cùng thư mục.
 // Câu hỏi cần trả lời: nhả nút dừng khẩn thì 12 V cấp cho encoder sụt tới đâu, trong bao lâu?
 // Mạch: 12 V của encoder -> [2,2k + 2,2k + 2,2k] -> A0 -> [2,2k] -> GND. Cắm USB TRƯỚC khi bật 12 V.
 #include <ConLacHW.h>
@@ -17,7 +18,7 @@ void setup() {
   Serial.begin(SERIAL_BAUD);
   Serial.setTimeout(50);
   supplyBegin();
-  Serial.println(F("test_supply | m: do 1 giay | c 12.05: hieu chinh theo dong ho | t: theo doi 10 giay, bam/nha S1"));
+  Serial.println(F("test_supply | m: do 1 giay | c 12.05: hieu chinh theo dong ho | t: theo doi 10 giay, nha nut dung khan"));
 }
 
 void loop() {

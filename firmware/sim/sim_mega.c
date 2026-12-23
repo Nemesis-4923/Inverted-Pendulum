@@ -1,7 +1,7 @@
 // Chạy file ELF của chương trình thử trên ATmega2560 mô phỏng (simavr), có gắn mô hình phần cứng.
 // Biên dịch: gcc -O2 sim_mega.c -o build/sim_mega -lsimavr -lsimavrparts -lelf -lm
 // Dùng:      build/sim_mega <elf> <che_do> <giay> [t1 "lenh1" t2 "lenh2" ...]
-//   che_do: loop    nối D46->D18, D45->D19 (test_isr_load)
+//   che_do: loop    nối D46->D18, D45->D19 (bài 1)
 //           enc     encoder giả: quay thuận 1 vòng rồi quay ngược về
 //           sag     như motor, thêm một cú sụt nguồn 5,5 V trong 2 ms ở giây thứ 3
 //           motor   động cơ DC trên bàn, Hall vào D20, D21, nguồn 12 V vào A0 qua cầu chia 4:1

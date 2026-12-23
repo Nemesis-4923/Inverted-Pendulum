@@ -39,7 +39,7 @@ ISR(INT5_vect, ISR_ALIASOF(INT4_vect));
 // ---- Encoder vị trí, x2: chỉ ngắt ở cạnh của A (INT3), đọc mức của B ----
 // Ngay sau một cạnh của A: A khác B là quay thuận, A bằng B là quay ngược.
 // GIỚI HẠN: phải đọc xong trước khi B đổi mức. Vào ISR trễ hơn thì đếm sai chiều
-// mà không phát hiện được (posErr không tăng). test_isr_load kiểm tra đúng điều này.
+// mà không phát hiện được (posErr không tăng). Bài 1 kiểm tra đúng điều này.
 ISR(INT3_vect) {
   uint8_t p = PIND;
   uint8_t a = p & _BV(PD3);

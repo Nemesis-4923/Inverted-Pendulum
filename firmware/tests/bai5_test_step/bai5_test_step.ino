@@ -1,4 +1,5 @@
-// PHẦN 2D - Đáp ứng bước: tốc độ xác lập và hằng số thời gian cơ tau_m.
+// BÀI 5 - Đáp ứng bước: tốc độ xác lập và hằng số thời gian cơ tau_m.
+// Sơ đồ nối dây và từng bước làm: xem README.md, so_do.png trong cùng thư mục.
 // Lệnh:  s 12   bước 0 -> 12 V từ trạng thái đứng yên, tự tính kết quả
 //        p      in lại dữ liệu lần cuối dạng CSV (t_ms;dem) để vẽ đồ thị
 //

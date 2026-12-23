@@ -6,6 +6,16 @@
 ![Platform](https://img.shields.io/badge/MCU-Arduino%20Mega%202560-blue)
 ![Control](https://img.shields.io/badge/control-PID%20%7C%20LQR-green)
 
+> ### 👉 Bắt đầu từ đây: [HUONG_DAN.md](HUONG_DAN.md)
+> Lộ trình từng bước, mỗi bài thử có sơ đồ nối dây và chương trình riêng.
+
+| Muốn xem | Mở |
+|---|---|
+| Đang làm tới đâu, làm gì tiếp | [HUONG_DAN.md](HUONG_DAN.md) |
+| Sơ đồ mạch hoàn chỉnh | [docs/hardware](docs/hardware/README.md) |
+| Các bài thử và sơ đồ riêng từng bài | [firmware/tests](firmware/tests) |
+| Hằng số và số chân trong chương trình | [config.h](firmware/libraries/ConLacHW/src/config.h) |
+
 <!-- Thay bằng ảnh mô hình thật khi hoàn thiện -->
 <!-- ![Mô hình hoàn chỉnh](docs/images/system_overview.jpg) -->
 
@@ -55,26 +65,30 @@ Hai bộ điều khiển được so sánh **dưới cùng điều kiện**: cù
 | Con lắc | Thanh thép Ø6, dài 400 mm, 87,2 g | Đã có |
 | Chi tiết in 3D | Tấm xe (gantry), giá động cơ, giá encoder, khối gá pivot (FDM) | Đang thiết kế |
 
-CAD: Autodesk Fusion (xem thư mục `cad/`).
+CAD: Autodesk Fusion.
 
 ### 2.2 Điện – điều khiển
 
-| Khối | Thiết bị | Trạng thái |
-|---|---|---|
-| Encoder góc con lắc | Encoder quang có trục E6B2-CWZ6C, 2000 P/R, NPN cực thu hở, gắn trên trục pivot | Đã chốt |
-| Encoder vị trí xe | Encoder quang 600 P/R (E6B2-CWZ6C 600 P/R; dự phòng LPD3806-600), puli GT2 gắn trực tiếp trên trục encoder | Đang chốt |
-| Động cơ | Động cơ DC + hộp số | Đang chọn |
-| Driver | Driver cầu H (PWM) | Đang chọn |
-| Vi điều khiển | Arduino Mega 2560 (dự kiến) | Đang chốt |
-| Nguồn | 12 V hoặc 24 V cho động cơ; 5 V riêng cho encoder | Đang chốt |
+| Khối | Thiết bị |
+|---|---|
+| Vi điều khiển | Arduino Mega 2560 R3, cấp điện qua USB |
+| Encoder góc con lắc | Omron E6B2-CWZ6C, 2000 P/R, gắn trên trục pivot |
+| Encoder vị trí xe | Omron E6B2-CWZ6C, 600 P/R, puli GT2 gắn trên trục encoder |
+| Động cơ | JGA25-370, 12 V, 1360 rpm, hộp số 4,4:1 |
+| Driver | BTS7960 (module IBT-2) |
+| Nguồn | 12 VDC, cần ≥ 3 A; nút dừng khẩn cắt 12 V của driver |
 
-### 2.3 Sơ đồ chân (dự kiến)
+### 2.3 Sơ đồ chân
 
-| Tín hiệu | Chân Arduino Mega | Ghi chú |
-|---|---|---|
-| Encoder góc A/B | D2, D3 | Ngắt ngoài; kéo lên 2,2–4,7 kΩ về 5 V |
-| Encoder vị trí A/B | D18, D19 | Ngắt ngoài; để dành D20, D21 cho I²C |
-| PWM / DIR động cơ | _chờ chốt driver_ | |
+| Tín hiệu | Chân Arduino Mega |
+|---|---|
+| Encoder góc A, B | D2, D3, kéo lên 5 V qua 2,2 kΩ |
+| Encoder vị trí A, B | D18, D19, kéo lên 5 V qua 2,2 kΩ |
+| RPWM, LPWM | D11, D12 |
+| R_EN + L_EN | D8, kéo xuống GND qua 10 kΩ |
+| Hall động cơ A, B | D20, D21, chỉ khi thử trên bàn |
+
+Sơ đồ đầy đủ: [docs/hardware](docs/hardware/README.md).
 
 ---
 
@@ -134,40 +148,30 @@ $$
 
 ```
 .
-├── firmware/          # Mã nguồn vi điều khiển (Arduino)
-│   ├── pid/           # Bộ điều khiển PID hai vòng
-│   ├── lqr/           # Bộ điều khiển LQR
-│   └── tests/         # Sketch kiểm tra encoder, động cơ, nguồn
-├── matlab/            # Mô hình Simulink, thiết kế PID/LQR, mô phỏng so sánh
-├── cad/               # File CAD (Fusion), bản vẽ, STL chi tiết in 3D
-├── data/              # Dữ liệu thực nghiệm (CSV) và script xử lý
-├── docs/              # Ảnh, sơ đồ đấu dây, datasheet, báo cáo
+├── HUONG_DAN.md                  # MỞ TRƯỚC: lộ trình, cài đặt, quy tắc an toàn
+├── docs/hardware/                # Mạch hoàn chỉnh: sơ đồ, bảng nối dây, tính toán
+├── firmware/                     # Đặt làm Sketchbook location trong Arduino IDE
+│   ├── tests/                    # Mỗi bài một thư mục: README.md, so_do.png, .ino
+│   │   ├── bai1_test_isr_load/   #   Mega có đếm kịp không
+│   │   ├── bai2_test_supply/     #   nguồn, nút dừng khẩn
+│   │   ├── bai3_test_encoder/    #   hai encoder
+│   │   ├── bai4_test_motor/      #   driver, động cơ
+│   │   └── bai5_test_step/       #   đo thông số động cơ
+│   ├── libraries/ConLacHW/       # Code dùng chung, mọi hằng số ở src/config.h
+│   └── sim/                      # Mô phỏng Mega để kiểm tra code (không bắt buộc)
+├── List_Equipments.xlsx          # Danh sách thiết bị
 └── README.md
 ```
+
+Sẽ thêm sau: `firmware/` cho PID và LQR, `matlab/`, `cad/`, `data/`.
 
 ---
 
 ## 5. Bắt đầu
 
-### Yêu cầu phần mềm
+Cài đặt Arduino IDE và các bước thử phần cứng: xem [HUONG_DAN.md](HUONG_DAN.md).
 
-- Arduino IDE 2.x
-- Thư viện [Encoder](https://github.com/PaulStoffregen/Encoder) (Paul Stoffregen)
-- MATLAB/Simulink (Control System Toolbox)
-
-### Chạy mô phỏng
-
-```matlab
-cd matlab
-% mở và chạy script thiết kế bộ điều khiển
-```
-
-### Nạp firmware
-
-1. Lắp phần cứng và đấu dây theo mục 2.3.
-2. Chạy các sketch trong `firmware/tests/` để kiểm tra encoder và động cơ.
-3. Nạp `firmware/pid/` hoặc `firmware/lqr/`.
-4. Đưa xe về giữa ray (homing), đặt con lắc gần thẳng đứng rồi thả.
+Mô phỏng cần MATLAB/Simulink (Control System Toolbox).
 
 > ⚠️ Luôn để sẵn công tắc ngắt nguồn động cơ khi thử nghiệm. Xe có thể tăng tốc đột ngột khi bộ điều khiển mất ổn định.
 

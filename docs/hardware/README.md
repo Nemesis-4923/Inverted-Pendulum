@@ -1,21 +1,14 @@
-# Phần 1. Thiết kế mạch điện và cách đấu nối
+[⬅ Trang hướng dẫn](../../HUONG_DAN.md)
 
-Cập nhật: 23/12/2026. Trạng thái: **sơ đồ đã duyệt 23/12/2026; chưa lắp, chưa đo**. Bước tiếp theo: [Phần 2](02-thu-tung-phan-tu.md).
+# Phần 1. Mạch hoàn chỉnh
+
+> Đây là mạch **cuối cùng**, dùng ở Phần 3. Khi thử từng phần tử (Phần 2), nối theo sơ đồ riêng của từng bài trong [trang hướng dẫn](../../HUONG_DAN.md).
+
+Cập nhật: 23/12/2026. Trạng thái: **sơ đồ đã duyệt 23/12/2026; chưa lắp, chưa đo**.
 
 Nhãn nguồn: [DS] datasheet · [T] tính toán · [GĐ] giả định, chưa đo · [ĐX] đề xuất · [TK] đọc qua kết quả tìm kiếm, chưa mở trang gốc.
 
-## 1. Các phần của công việc
-
-| Phần | Nội dung | Kết quả | Đạt khi |
-|---|---|---|---|
-| **1. Thiết kế mạch** (tài liệu này) | Sơ đồ nguyên lý, bảng nối dây, kiểm tra nguội | Hình 1, Hình 2, bảng W1–W25 | Sơ đồ được duyệt; mục 6 đạt sau khi lắp |
-| **2. Thử từng phần tử** | 2A nguồn và nút dừng khẩn · 2B encoder · 2C khả năng đếm của Mega · 2D driver và động cơ | `test_encoder`, `test_isr_load`, `test_motor`, `test_step`, số đo R, vùng chết, τ_m | Tiêu chí bước 1, 3–6 trong bản tổng hợp |
-| **3. Thử tích hợp** | 3A thử nhiễu (động cơ chạy, encoder đứng yên) · 3B hàn shield, thử lại · 3C an toàn, chưa gắn con lắc | `test_safety` | Số đếm không đổi; mọi điều kiện ngắt tác động và chốt |
-| **4. Thử hệ thống** | 4A nhận dạng α, β, b · 4B chỉnh PID, LQR trên mô phỏng · 4C chạy thật T1–T3, S1–S5 | Firmware điều khiển, file CSV, đồ thị | Y1–Y6 |
-
-Phần 2C quyết định có giữ Mega hay không, nên làm **trước khi hàn shield**. Từ Phần 1 đến hết 3A chỉ lắp tạm trên breadboard và cọc vít.
-
-## 2. Sơ đồ nguyên lý
+## 1. Sơ đồ nguyên lý
 
 ![Hình 1](hinh1_so_do_nguyen_ly.svg)
 
@@ -30,26 +23,28 @@ Mạch gồm bốn khối:
 | Công suất (U2, M1, C1) | RPWM và LPWM chọn chiều; R_EN nối chung L_EN | Chỉ cần một chân để tắt cả hai nửa cầu |
 | An toàn (S1, R5) | S1 cắt 12 V của driver; R5 kéo EN xuống LOW | S1 không phụ thuộc firmware. R5 giữ driver tắt khi Mega reset hoặc đang nạp chương trình |
 
-## 3. Sơ đồ đi dây
+## 2. Sơ đồ đi dây
 
 ![Hình 2](hinh2_so_do_di_day.svg)
 
 *Hình 2. Sơ đồ đi dây, số dây khớp với bảng dưới.*
 
-### 3.1 Dây động lực
+### 2.1 Dây động lực
 
 | Dây | Từ | Đến | Màu, tiết diện [ĐX] | Điện áp |
 |---|---|---|---|---|
 | W1 | PS1 (+) | S1, cực NC thứ nhất | đỏ, 0,75 mm² | 12 V |
-| W2 | S1, cực NC thứ hai | U2 B+ | đỏ, 0,75 mm² | 12 V; tắt dần về 0 V khi nhấn S1 |
+| W2 | S1, cực NC thứ hai | U2 B+ | đỏ, 0,75 mm² | 12 V; khi nhấn S1 thì về 0 V nếu động cơ đang chạy (xem ghi chú dưới bảng) |
 | W3 | U2 B− | PS1 (−), điểm mass chung | đen, 0,75 mm² | 0 V |
 | W4 | U2 M+ | M1, cực động cơ 1 | cam, 0,5 mm² | PWM 0–12 V |
 | W5 | U2 M− | M1, cực động cơ 2 | cam sọc, 0,5 mm² | PWM 0–12 V |
 | C1 | U2 B+ (cực +) | U2 B− (cực −) | chân tụ ngắn nhất có thể | 12 V, **đúng cực** |
 
-Màu dây của M1 mới chỉ có theo trang bán hàng (Phần 2, mục 5). Xác định bằng ohm kế: cặp có điện trở khoảng 9 Ω [T] là hai cực động cơ, các dây còn lại thuộc Hall.
+**C1 còn giữ điện sau khi nhấn S1.** Nếu lúc đó EN = LOW thì không có gì tiêu thụ điện: dòng rò của BTS7960 chỉ cỡ 7–15 µA mỗi con [DS, mục 4.1.3], nên C1 có thể giữ gần 12 V trong nhiều phút [T]. Đo B+ trước khi chạm vào hoặc đổi dây.
 
-### 3.2 Nguồn encoder và encoder
+Màu dây của M1 mới chỉ có theo trang bán hàng ([bài 4](../../firmware/tests/bai4_test_motor/README.md)). Xác định bằng ohm kế: cặp có điện trở khoảng 9 Ω [T] là hai cực động cơ, các dây còn lại thuộc Hall.
+
+### 2.2 Nguồn encoder và encoder
 
 | Dây | Từ | Đến trên shield | Nối tiếp tới | Màu | Điện áp |
 |---|---|---|---|---|---|
@@ -68,7 +63,7 @@ Màu dây của M1 mới chỉ có theo trang bán hàng (Phần 2, mục 5). X�
 - Dây cam (Z): cắt gọn, bọc cách điện, để trống. Lưới chống nhiễu nối vào GND ở phía shield, đầu encoder để hở.
 - J2, J3 phải là loại có khóa. Cắm ngược sẽ đưa 12 V vào ngõ ra B và làm hỏng encoder.
 
-### 3.3 Điều khiển driver, Hall, USB
+### 2.3 Điều khiển driver, Hall, USB
 
 | Dây | Từ | Đến | Ghi chú |
 |---|---|---|---|
@@ -85,11 +80,11 @@ Dây tín hiệu dùng loại 0,2–0,25 mm². Thứ tự chân 1–8 của IBT-
 
 **R5 phải nằm phía driver, sau JP2.** Nếu sau này thay JP1, JP2 bằng công tắc hành trình mà R5 nằm phía D8, thì khi công tắc mở chân EN bị thả nổi và driver có thể vẫn chạy.
 
-### 3.4 Nối mass
+### 2.4 Nối mass
 
 W3 và W7 về riêng cọc âm của nguồn, để dòng động cơ không chạy qua dây mass của encoder. Mass logic (chân 8) và B− thường đã thông nhau trên module, nên W20 tạo một đường song song với W3. Vì vậy W3 phải to và ngắn: 0,5 m dây 0,75 mm² chỉ sụt khoảng 30 mV ở 2,6 A [T], quá nhỏ để làm sai mức logic 5 V.
 
-## 4. Kiểm tra thiết kế
+## 3. Kiểm tra thiết kế
 
 | Hạng mục | Tính | Giới hạn | Kết luận |
 |---|---|---|---|
@@ -104,9 +99,9 @@ W3 và W7 về riêng cọc âm của nguồn, để dòng động cơ không ch
 
 Cách tính điện áp C1: xe 0,5 kg ở 0,907 m/s có 0,33 J (kể cả rotor quy đổi); tối đa khoảng 47 % về được tụ sau tổn hao trên R và ma sát nhớt b = 1 [GĐ]; V = √(12² + 2 × 0,154 / 0,001) ≈ 21 V, với giả thiết nguồn không nhận dòng ngược.
 
-## 5. Các điểm phát hiện khi thiết kế
+## 4. Các điểm phát hiện khi thiết kế
 
-### 5.1 EN = LOW làm xe trôi tự do, không phanh
+### 4.1 EN = LOW làm xe trôi tự do, không phanh
 
 - **Căn cứ:** bảng trạng thái BTS7960, INH = 0 thì cả hai khóa đều OFF [DS, mục 4.4.5]. Động cơ hở mạch nên không có mô men hãm. Nhấn S1 cũng vậy, sau khi C1 xả xuống dưới 4,0–5,4 V [DS, mục 4.3.6].
 - **Phanh được khi:** EN = HIGH, RPWM = LPWM = LOW. Hai khóa dưới cùng đóng, nối tắt động cơ.
@@ -124,19 +119,19 @@ Tính từ M_t·dv/dt = −F_c − (b + β)·v, bỏ β khi trôi; b = 1 N·s/m,
 - **Đề xuất cho firmware [ĐX]:** lỗi góc hoặc vượt x_soft → phanh khoảng 150 ms rồi mới EN = LOW và chốt lỗi. Treo chương trình hoặc reset → EN = LOW ngay nhờ R5. Mạch không phải đổi.
 - **Đệm cao su cuối ray là bắt buộc**, vì nút dừng khẩn không làm xe dừng ngay.
 
-### 5.2 Nhả nút dừng khẩn có thể làm mất gốc đo
+### 4.2 Nhả nút dừng khẩn có thể làm mất gốc đo
 
-Khi nhả S1, C1 đang rỗng được nạp đột ngột từ cùng nguồn với encoder. Nếu 12 V sụt dưới khoảng 5 V, encoder có thể khởi động lại và bộ đếm sai mà Mega không biết. Mức sụt phụ thuộc nguồn nên chưa tính được, phải đo ở Phần 2A. Quy tắc vận hành: **sau mỗi lần nhấn S1 phải đặt lại gốc**.
+Khi nhả S1, C1 đang rỗng được nạp đột ngột từ cùng nguồn với encoder. Nếu 12 V sụt dưới khoảng 5 V, encoder có thể khởi động lại và bộ đếm sai mà Mega không biết. Mức sụt phụ thuộc nguồn nên chưa tính được, phải đo ở [bài 2](../../firmware/tests/bai2_test_supply/README.md). Quy tắc vận hành: **sau mỗi lần nhấn S1 phải đặt lại gốc**.
 
-### 5.3 Nếu phải chuyển sang ESP32
+### 4.3 Nếu phải chuyển sang ESP32
 
 IC đệm 74HC244 [TK] cấp 5 V cần mức cao khoảng 3,5 V, ngõ ra 3,3 V không bảo đảm. Khi đó cấp VCC của IBT-2 bằng 3,3 V: ngõ ra đệm vẫn trên ngưỡng 2,15 V của BTS7960 [DS].
 
-### 5.4 Công tắc hành trình: chừa chỗ, chưa lắp (đã chốt 23/12/2026)
+### 4.4 Công tắc hành trình: chừa chỗ, chưa lắp (đã chốt 23/12/2026)
 
-Chừa JP1, JP2 và chưa lắp. Công tắc chỉ kéo EN xuống LOW nên cũng không phanh xe (mục 5.1); lợi ích chính là ngắt lực khi firmware chạy sai, việc mà S1 và đệm cao su đã đỡ một phần. **Việc còn lại:** sửa yêu cầu R4.3 và S5e trong tài liệu yêu cầu kỹ thuật cho khớp. Nếu sau này muốn giữ nguyên hai yêu cầu đó thì lắp 2 công tắc NC vào đúng vị trí JP1, JP2.
+Chừa JP1, JP2 và chưa lắp. Công tắc chỉ kéo EN xuống LOW nên cũng không phanh xe (mục 4.1); lợi ích chính là ngắt lực khi firmware chạy sai, việc mà S1 và đệm cao su đã đỡ một phần. **Việc còn lại:** sửa yêu cầu R4.3 và S5e trong tài liệu yêu cầu kỹ thuật cho khớp. Nếu sau này muốn giữ nguyên hai yêu cầu đó thì lắp 2 công tắc NC vào đúng vị trí JP1, JP2.
 
-## 6. Kiểm tra nguội trước khi cấp điện
+## 5. Kiểm tra nguội trước khi cấp điện
 
 Rút USB, tắt nguồn 12 V, **chưa cắm shield vào Mega**, chưa cắm encoder, chưa nối W16–W20 trừ khi có ghi.
 
@@ -156,7 +151,7 @@ Rút USB, tắt nguồn 12 V, **chưa cắm shield vào Mega**, chưa cắm enco
 
 **Lần cấp điện đầu tiên:** tháo W4, W5 khỏi động cơ. Bật 12 V khi chưa cắm USB, đo giữa M+ và M− phải ≈ 0 V. Sau đó mới cắm USB. Từng bước cụ thể nằm ở Phần 2.
 
-## 7. Linh kiện cần chuẩn bị
+## 6. Linh kiện cần chuẩn bị
 
 | Linh kiện | SL | Ghi chú |
 |---|---|---|
@@ -169,9 +164,9 @@ Rút USB, tắt nguồn 12 V, **chưa cắm shield vào Mega**, chưa cắm enco
 | Hàng rào 5 chân, 4 chân | 1 + 1 | J4, J5 |
 | Hàng rào 2 chân + jumper | 2 | JP1, JP2 |
 | Dây 0,75; 0,5; 0,25 mm² | theo khung | Cáp encoder không quá 2 m |
-| Đệm cao su cuối ray | 2 | Bắt buộc (mục 5.1) |
+| Đệm cao su cuối ray | 2 | Bắt buộc (mục 4.1) |
 
-## 8. Đối chiếu với các mạch đã công bố
+## 7. Đối chiếu với các mạch đã công bố
 
 Không tìm thấy dự án nào dùng đúng cả bộ Mega + BTS7960 + hai E6B2-CWZ6C. Từng phần của sơ đồ thì đều có tiền lệ. Tất cả nguồn trong bảng là [TK].
 
@@ -180,21 +175,21 @@ Không tìm thấy dự án nào dùng đúng cả bộ Mega + BTS7960 + hai E6B
 | [Arduino Get Started, BTS7960](https://arduinogetstarted.com/tutorials/arduino-bts7960-motor-driver) | RPWM D5, LPWM D6, R_EN và L_EN chung D7 | Cùng cấu trúc. Dùng D11, D12 để có 20 kHz từ Timer1 |
 | [Handson Technology, BTS7960](https://www.handsontec.com/dataspecs/module/BTS7960%20Motor%20Driver.pdf) | R_EN, L_EN nối thẳng 5 V | Không theo: mất khả năng tắt driver bằng firmware |
 | [Arduino Forum, E6B2](https://forum.arduino.cc/t/rotary-encoder-e6b2-how-can-i-connect-to-arduino/277231) | Đen = A, trắng = B, bỏ Z | Giống |
-| [Arduino Forum, đo tốc độ bằng encoder](https://forum.arduino.cc/t/measuring-speed-and-distance-with-incremental-rotary-encoder/1144785) | Kéo lên 10 kΩ; gặp mất xung ở tốc độ cao | Dùng 2,2 kΩ cho sườn nhanh hơn, và phải thử đếm (Phần 2C) |
+| [Arduino Forum, đo tốc độ bằng encoder](https://forum.arduino.cc/t/measuring-speed-and-distance-with-incremental-rotary-encoder/1144785) | Kéo lên 10 kΩ; gặp mất xung ở tốc độ cao | Dùng 2,2 kΩ cho sườn nhanh hơn, và phải thử đếm ([bài 1](../../firmware/tests/bai1_test_isr_load/README.md)) |
 | [Hackster, zjor: con lắc ngược trên xe](https://www.hackster.io/zjor/inverted-pendulum-on-a-cart-199d6f) | Nâu V+, đen A, trắng B, cam Z, xanh GND | Giống |
 | [GitHub, RibUnibo: con lắc ngược trên xe](https://github.com/RibUnibo/Inverted_pendulum_on_a_cart-CTRL2) | Mega, điều khiển hai vòng, chu kỳ 2 ms | Cho thấy Mega chạy được chu kỳ ngắn hơn 5 ms |
 | [arXiv 2605.07712](https://arxiv.org/abs/2605.07712) | Mega, PID tầng, có thực nghiệm | Cùng bài toán; chưa đọc được phần mạch |
 
 **Datasheet:** BTS7960 Rev. 1.1 (2004-12-07), đã đọc bản PDF ([bản của Infineon](https://www.infineon.com/assets/row/public/documents/10/57/infineon-bts7960-ds-en.pdf)). [Omron E6B2-C](https://www.fa.omron.co.jp/data_pdf/cat/e6b2-c_ds_e_6_3_csm491.pdf) chỉ đọc qua kết quả tìm kiếm.
 
-## 9. Cần xác nhận
+## 8. Cần xác nhận
 
 | # | Việc | Ảnh hưởng |
 |---|---|---|
 | 1 | Dòng ghi trên nhãn nguồn 12 V | Dưới 3 A phải đổi |
 | 2 | Nút dừng khẩn có cặp cực NC, dòng DC ≥ 3 A | Không có thì phải thay |
 | 3 | Chữ in thứ tự chân trên IBT-2 | Có thể đổi W16–W20 |
-| 4 | Sửa yêu cầu R4.3, S5e theo mục 5.4 | Tài liệu yêu cầu kỹ thuật |
+| 4 | Sửa yêu cầu R4.3, S5e theo mục 4.4 | Tài liệu yêu cầu kỹ thuật |
 
 ---
-Vẽ lại hình: `pip install schemdraw matplotlib`, rồi `python ve_so_do.py`.
+Vẽ lại hình: `pip install schemdraw matplotlib`, rồi `python ve_so_do.py`. Sơ đồ của từng bài thử: `python ve_so_do_bai_thu.py`.

@@ -1,4 +1,5 @@
-// PHẦN 2D - Driver và động cơ trên bàn, chưa gắn đai.
+// BÀI 4 - Driver và động cơ trên bàn, chưa gắn đai.
+// Sơ đồ nối dây và từng bước làm: xem README.md, so_do.png trong cùng thư mục.
 // Lệnh (gửi kèm Newline):
 //   v 3 1000  đặt +3 V trong 1000 ms (v -3 1000: chiều ngược), rồi phanh và tắt
 //   h         in số đếm Hall để quay tay, gửi phím bất kỳ để thoát

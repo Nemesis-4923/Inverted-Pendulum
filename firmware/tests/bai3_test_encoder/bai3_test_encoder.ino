@@ -1,4 +1,5 @@
-// PHẦN 2B - Hai encoder: số đếm mỗi vòng, chiều, lỗi mất cạnh.
+// BÀI 3 - Hai encoder: số đếm mỗi vòng, chiều, lỗi mất cạnh.
+// Sơ đồ nối dây và từng bước làm: xem README.md, so_do.png trong cùng thư mục.
 // In 10 lần mỗi giây. Gửi 'z' để đưa số đếm và số lỗi về 0.
 #include <ConLacHW.h>
 

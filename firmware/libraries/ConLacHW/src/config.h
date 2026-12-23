@@ -26,7 +26,7 @@ const int8_t  ANGLE_SIGN = +1;         // đổi thành -1 nếu ngược quy ư
 const int8_t  POS_SIGN   = +1;
 
 // ---- Hall động cơ, đếm x4, tính trên một vòng TRỤC RA ----
-const float HALL_CPR_OUT = 0;          // 0 = CHƯA ĐO. Đo bằng lệnh 'h' của test_motor
+const float HALL_CPR_OUT = 0;          // 0 = CHƯA ĐO. Đo ở bài 4, lệnh 'h'
 
 // ---- Động cơ, driver ----
 const float V_SUPPLY = 12.0f;          // sửa theo số đo của nguồn
