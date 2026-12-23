@@ -69,7 +69,7 @@ Giữ nguyên mạch bài 4, không đổi dây nào; [bảng nối dây ở đ�
 | Thông số | Đặt vào động cơ giả | Tìm lại | Sai số |
 |---|---|---|---|
 | K_e | 0,080 V·s/rad | 0,080 V·s/rad | < 1 % |
-| V_dz | 1,20 V | 1,22 V | 2 % |
+| V_dz | 1,20 V | 1,23 V | 3 % |
 | τ | 40 ms | 40,2–41,9 ms | ≤ 5 % |
 
 ### 6.2 Phần cứng thật
@@ -104,7 +104,7 @@ Ngày đo: …… · `V_SUPPLY` = …… V · `HALL_CPR_OUT` = ……
 **Từ mô phỏng:**
 
 - Phương pháp tìm lại đúng các thông số đã đặt, sai số không quá 5 %, nên dùng được cho động cơ thật.
-- V_dz lấy từ đường thẳng (1,22 V) sát giá trị đặt hơn lệnh `d` của bài 4 (1,45 V), vì lệnh `d` phải đợi trục quay đủ nhanh mới nhận ra. Dùng giá trị từ đường thẳng để bù vùng chết.
+- V_dz lấy từ đường thẳng (1,23 V) sát giá trị đặt hơn lệnh `d` của bài 4 (1,45 V), vì lệnh `d` phải đợi trục quay đủ nhanh mới nhận ra. Dùng giá trị từ đường thẳng để bù vùng chết.
 - Đây là kiểm chứng phương pháp, không phải kết quả về động cơ thật.
 
 **Phần cứng thật:** *chưa có số đo; bổ sung sau khi điền bảng 6.2.* Cần trả lời:
