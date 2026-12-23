@@ -46,7 +46,7 @@ Khi EN = LOW, cả hai khóa của BTS7960 đều hở (datasheet, mục 4.4.5),
 
 <details><summary><b>Cách tính quãng dừng</b></summary>
 
-Giải phương trình giảm tốc của xe; thành phần $`\beta v`$ chỉ có khi phanh:
+Giải phương trình giảm tốc của xe; thành phần *βv* chỉ có khi phanh:
 
 ```math
 (M + m + m_{qd})\,\dot{v} = -F_{ms} - (b + \beta)\,v
@@ -58,7 +58,7 @@ với lực ma sát khô quy từ vùng chết của động cơ:
 F_{ms} = \alpha\,V_{dz} = 0{,}513 \times 1{,}2 = 0{,}62\ \text{N}
 ```
 
-Ở đây $`b = 1`$ N·s/m, $`V_{dz} = 1{,}2`$ V và $`m_{qd} = 0{,}204`$ kg đều là giả định [GĐ].
+Ở đây *b* = 1 N·s/m, vùng chết 1,2 V và khối lượng quy đổi của rotor 0,204 kg đều là giả định [GĐ].
 
 </details>
 
