@@ -49,16 +49,16 @@ Khi EN = LOW, cả hai khóa của BTS7960 đều hở (datasheet, mục 4.4.5),
 Giải phương trình giảm tốc của xe; thành phần $`\beta v`$ chỉ có khi phanh:
 
 ```math
-M_t\,\frac{dv}{dt} = -F_c - (b + \beta)\,v,
-\qquad
-M_t = M + m + m_{qd}
+(M + m + m_{qd})\,\dot{v} = -F_{ms} - (b + \beta)\,v
 ```
+
+với lực ma sát khô quy từ vùng chết của động cơ:
 
 ```math
-F_c = \alpha V_{dz} = 0{,}513 \times 1{,}2 = 0{,}62\ \text{N}
+F_{ms} = \alpha\,V_{dz} = 0{,}513 \times 1{,}2 = 0{,}62\ \text{N}
 ```
 
-$`b = 1`$ N·s/m, $`V_{dz} = 1{,}2`$ V và $`m_{qd} = 0{,}204`$ kg đều là giả định [GĐ].
+Ở đây $`b = 1`$ N·s/m, $`V_{dz} = 1{,}2`$ V và $`m_{qd} = 0{,}204`$ kg đều là giả định [GĐ].
 
 </details>
 
@@ -80,7 +80,7 @@ $`b = 1`$ N·s/m, $`V_{dz} = 1{,}2`$ V và $`m_{qd} = 0{,}204`$ kg đều là gi
 Động năng lớn nhất của xe (0,5 kg, 0,907 m/s, kể cả rotor quy đổi):
 
 ```math
-E = \frac{1}{2} M_t v^2 = \frac{1}{2} \times 0{,}79 \times 0{,}907^2 \approx 0{,}33\ \text{J}
+E = \frac{1}{2}(M + m + m_{qd})\,v^2 = \frac{1}{2} \times 0{,}79 \times 0{,}907^2 \approx 0{,}33\ \text{J}
 ```
 
 Sau tổn hao trên điện trở động cơ và ma sát [GĐ], tối đa khoảng 47 % (0,154 J) về được tụ. Giả thiết nguồn không nhận dòng ngược:
